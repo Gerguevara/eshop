@@ -9,23 +9,15 @@ public record UpdateProductRequest(
     decimal Price
 );
 
-public static class UpdateProductEndpoint
+public class UpdateProductEndpoint : ICarterModule
 {
-    public static void MapUpdateProduct(this IEndpointRouteBuilder app)
+    public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapPut("/products", async (UpdateProductRequest request) =>
+        app.MapPut("/products", async (UpdateProductRequest request, ISender sender) =>
         {
-            var handler = new UpdateProductHandler();
-            var command = new UpdateProductCommand(
-                request.Id,
-                request.Name,
-                request.Categories,
-                request.Description,
-                request.ImageFile,
-                request.Price
-            );
-            var response = await handler.Handle(command, CancellationToken.None);
-            return Results.Ok(response);
+            var command = request.Adapt<UpdateProductCommand>();
+            var result = await sender.Send(command);
+            return Results.Ok(result);
         })
         .WithName("UpdateProduct")
         .Produces<UpdateProductResponse>(StatusCodes.Status200OK)

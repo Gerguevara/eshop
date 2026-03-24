@@ -1,15 +1,13 @@
 namespace catalogApi.Products.GetProductsByCategory;
 
-public static class GetProductsByCategoryEndpoint
+public class GetProductsByCategoryEndpoint : ICarterModule
 {
-    public static void MapGetProductsByCategory(this IEndpointRouteBuilder app)
+    public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapGet("/products/category/{category}", async (string category) =>
+        app.MapGet("/products/category/{category}", async (string category, ISender sender) =>
         {
-            var handler = new GetProductsByCategoryHandler();
-            var query = new GetProductsByCategoryQuery(category);
-            var response = await handler.Handle(query, CancellationToken.None);
-            return Results.Ok(response);
+            var result = await sender.Send(new GetProductsByCategoryQuery(category));
+            return Results.Ok(result);
         })
         .WithName("GetProductsByCategory")
         .Produces<GetProductsByCategoryResponse>(StatusCodes.Status200OK)

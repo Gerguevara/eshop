@@ -1,15 +1,13 @@
 namespace catalogApi.Products.DeleteProduct;
 
-public static class DeleteProductEndpoint
+public class DeleteProductEndpoint : ICarterModule
 {
-    public static void MapDeleteProduct(this IEndpointRouteBuilder app)
+    public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapDelete("/products/{id}", async (Guid id) =>
+        app.MapDelete("/products/{id}", async (Guid id, ISender sender) =>
         {
-            var handler = new DeleteProductHandler();
-            var command = new DeleteProductCommand(id);
-            var response = await handler.Handle(command, CancellationToken.None);
-            return Results.Ok(response);
+            var result = await sender.Send(new DeleteProductCommand(id));
+            return Results.Ok(result);
         })
         .WithName("DeleteProduct")
         .Produces<DeleteProductResponse>(StatusCodes.Status200OK)

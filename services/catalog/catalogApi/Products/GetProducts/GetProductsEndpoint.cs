@@ -1,15 +1,13 @@
 namespace catalogApi.Products.GetProducts;
 
-public static class GetProductsEndpoint
+public class GetProductsEndpoint : ICarterModule
 {
-    public static void MapGetProducts(this IEndpointRouteBuilder app)
+    public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapGet("/products", async () =>
+        app.MapGet("/products", async (ISender sender) =>
         {
-            var handler = new GetProductsHandler();
-            var query = new GetProductsQuery();
-            var response = await handler.Handle(query, CancellationToken.None);
-            return Results.Ok(response);
+            var result = await sender.Send(new GetProductsQuery());
+            return Results.Ok(result);
         })
         .WithName("GetProducts")
         .Produces<GetProductsResponse>(StatusCodes.Status200OK)

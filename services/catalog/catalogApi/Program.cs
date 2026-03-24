@@ -8,43 +8,35 @@ using catalogApi.Products.UpdateProduct;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddOpenApi();
 
-// Register Carter modules
-builder.Services.AddCarter();
+// Register Carter modules explicitly to ensure discovery
+builder.Services.AddCarter(configurator: c =>
+{
+    c.WithModule<CreateProductEndpoint>();
+    c.WithModule<DeleteProductEndpoint>();
+    c.WithModule<GetProductByIdEndpoint>();
+    c.WithModule<GetProductsEndpoint>();
+    c.WithModule<GetProductsByCategoryEndpoint>();
+    c.WithModule<UpdateProductEndpoint>();
+});
 
-// Register MediatR handlers
+// Register MediatR handlers — scan all handlers in this assembly
 builder.Services.AddMediatR(config =>
 {
-    // using reflection to register all handlers in the assembly containing Program
-    // config.RegisterServicesFromAssembly(typeof(Program).Assembly);
-    // Alternatively, register handlers from specific assemblies
-    config.RegisterServicesFromAssemblyContaining<CreateProductHandler>();
-    config.RegisterServicesFromAssemblyContaining<DeleteProductHandler>();
-    config.RegisterServicesFromAssemblyContaining<GetProductByIdHandler>();
-    config.RegisterServicesFromAssemblyContaining<GetProductsHandler>();
-    config.RegisterServicesFromAssemblyContaining<GetProductsByCategoryHandler>();
-    config.RegisterServicesFromAssemblyContaining<UpdateProductHandler>();
+    config.RegisterServicesFromAssembly(typeof(Program).Assembly);
 });
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline
+// Configure the HTTP request pipeline  for swagger in development environment
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.MapOpenApi();
+    app.UseSwaggerUI(c => c.SwaggerEndpoint("/openapi/v1.json", "Catalog API V1"));
 }
 
-// Map endpoints with Carter
+// Map all Carter endpoints (ICarterModule implementations)
 app.MapCarter();
-
-// Default endpoints
-app.MapGetProducts();
-app.MapGetProductById();
-app.MapGetProductsByCategory();
-app.MapUpdateProduct();
-app.MapDeleteProduct();
 
 app.Run();
