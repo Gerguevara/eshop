@@ -1,7 +1,5 @@
 namespace catalogApi.Products.DeleteProduct;
 
-public record DeleteProductResponse(bool IsSuccess);
-
 public static class DeleteProductEndpoint
 {
     public static void MapDeleteProduct(this IEndpointRouteBuilder app)
@@ -9,7 +7,8 @@ public static class DeleteProductEndpoint
         app.MapDelete("/products/{id}", async (Guid id) =>
         {
             var handler = new DeleteProductHandler();
-            var response = await handler.Handle(id);
+            var command = new DeleteProductCommand(id);
+            var response = await handler.Handle(command, CancellationToken.None);
             return Results.Ok(response);
         })
         .WithName("DeleteProduct")

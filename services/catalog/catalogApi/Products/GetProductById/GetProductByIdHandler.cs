@@ -1,19 +1,25 @@
+using BuildingBlocks.CQRS;
 using catalogApi.Data;
 using catalogApi.Exceptions;
+using catalogApi.Models;
 
 namespace catalogApi.Products.GetProductById;
 
-public class GetProductByIdHandler
+public class GetProductByIdHandler : IQueryHandler<GetProductByIdQuery, GetProductByIdResponse>
 {
-    public Task<GetProductByIdResponse> Handle(Guid id)
+    public async Task<GetProductByIdResponse> Handle(GetProductByIdQuery query, CancellationToken cancellationToken)
     {
-        var product = CatalogInitialData.Products.FirstOrDefault(p => p.Id == id);
+        var product = CatalogInitialData.Products.FirstOrDefault(p => p.Id == query.Id);
         
         if (product is null)
         {
-            throw new ProductNotFoundException(id);
+            throw new ProductNotFoundException(query.Id);
         }
 
-        return Task.FromResult(new GetProductByIdResponse(product));
+        return new GetProductByIdResponse(product);
     }
 }
+
+public record GetProductByIdQuery(Guid Id) : IQuery<GetProductByIdResponse>;
+
+public record GetProductByIdResponse(Product Product);

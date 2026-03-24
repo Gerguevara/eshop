@@ -1,26 +1,28 @@
+using BuildingBlocks.CQRS;
 using catalogApi.Data;
 using catalogApi.Models;
-using MediatR;
+
 
 namespace catalogApi.Products.CreateProduct;
 
-public class CreateProductHandler : IRequestHandler<CreateProductCommand, CreateProductResponse>
+public class CreateProductHandler : ICommandHandler<CreateProductCommand, CreateProductResponse>
 {
-    public Task<CreateProductResponse> Handle(CreateProductCommand request, CancellationToken cancellationToken)
+
+    public async Task<CreateProductResponse> Handle(CreateProductCommand command, CancellationToken cancellationToken)
     {
         var product = new Product
         {
             Id = Guid.NewGuid(),
-            Name = request.Name,
-            Categories = request.Categories,
-            Description = request.Description,
-            ImageFile = request.ImageFile,
-            Price = request.Price
+            Name = command.Name,
+            Categories = command.Categories,
+            Description = command.Description,
+            ImageFile = command.ImageFile,
+            Price = command.Price
         };
 
         CatalogInitialData.Products.Add(product);
 
-        return Task.FromResult(new CreateProductResponse(product.Id));
+        return new CreateProductResponse(product.Id);
     }
 }
 
@@ -31,6 +33,6 @@ public record CreateProductCommand(
     string Description,
     string ImageFile,
     decimal Price
-): IRequest<CreateProductResponse>;
+): ICommand<CreateProductResponse>;
 
 public record CreateProductResponse(Guid Id);

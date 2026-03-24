@@ -1,13 +1,14 @@
 
 namespace catalogApi.Products.CreateProduct;
-public static class CreateProductEndpoint
+public class CreateProductEndpoint: ICarterModule
 {
-    public static void MapCreateProduct(this IEndpointRouteBuilder app)
+    public void AddRoutes(IEndpointRouteBuilder app)
     {
-        app.MapPost("/products", async (CreateProductCommand request) =>
+        app.MapPost("/products", async (CreateProductRequest request, ISender sender) =>
         {
-            var handler = new CreateProductHandler();
-            var response = await handler.Handle(request);
+            var command = request.Adapt<CreateProductCommand>();
+            var result = await sender.Send(command);
+            var response = result.Adapt<CreateProductResponse>();
             return Results.Created($"/products/{response.Id}", response);
         })
         .WithName("CreateProduct")
@@ -17,3 +18,13 @@ public static class CreateProductEndpoint
         .WithDescription("Create a new product in the catalog");
     }
 }
+
+public record CreateProductRequest(
+    string Name,
+    List<string> Categories,
+    string Description,
+    string ImageFile,
+    decimal Price
+);
+
+

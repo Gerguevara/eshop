@@ -1,21 +1,26 @@
+using BuildingBlocks.CQRS;
 using catalogApi.Data;
 using catalogApi.Exceptions;
 
 namespace catalogApi.Products.DeleteProduct;
 
-public class DeleteProductHandler
+public class DeleteProductHandler : ICommandHandler<DeleteProductCommand, DeleteProductResponse>
 {
-    public Task<DeleteProductResponse> Handle(Guid id)
+    public async Task<DeleteProductResponse> Handle(DeleteProductCommand command, CancellationToken cancellationToken)
     {
-        var product = CatalogInitialData.Products.FirstOrDefault(p => p.Id == id);
+        var product = CatalogInitialData.Products.FirstOrDefault(p => p.Id == command.Id);
         
         if (product is null)
         {
-            throw new ProductNotFoundException(id);
+            throw new ProductNotFoundException(command.Id);
         }
 
         CatalogInitialData.Products.Remove(product);
 
-        return Task.FromResult(new DeleteProductResponse(true));
+        return new DeleteProductResponse(true);
     }
 }
+
+public record DeleteProductCommand(Guid Id) : ICommand<DeleteProductResponse>;
+
+public record DeleteProductResponse(bool IsSuccess);

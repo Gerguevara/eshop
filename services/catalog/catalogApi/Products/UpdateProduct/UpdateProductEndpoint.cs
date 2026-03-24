@@ -1,17 +1,13 @@
-using catalogApi.Models;
-
 namespace catalogApi.Products.UpdateProduct;
 
 public record UpdateProductRequest(
     Guid Id,
     string Name,
-    string Category,
+    List<string> Categories,
     string Description,
     string ImageFile,
     decimal Price
 );
-
-public record UpdateProductResponse(bool IsSuccess);
 
 public static class UpdateProductEndpoint
 {
@@ -20,7 +16,15 @@ public static class UpdateProductEndpoint
         app.MapPut("/products", async (UpdateProductRequest request) =>
         {
             var handler = new UpdateProductHandler();
-            var response = await handler.Handle(request);
+            var command = new UpdateProductCommand(
+                request.Id,
+                request.Name,
+                request.Categories,
+                request.Description,
+                request.ImageFile,
+                request.Price
+            );
+            var response = await handler.Handle(command, CancellationToken.None);
             return Results.Ok(response);
         })
         .WithName("UpdateProduct")

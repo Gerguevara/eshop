@@ -1,15 +1,21 @@
+using BuildingBlocks.CQRS;
 using catalogApi.Data;
+using catalogApi.Models;
 
 namespace catalogApi.Products.GetProductsByCategory;
 
-public class GetProductsByCategoryHandler
+public class GetProductsByCategoryHandler : IQueryHandler<GetProductsByCategoryQuery, GetProductsByCategoryResponse>
 {
-    public Task<GetProductsByCategoryResponse> Handle(string category)
+    public async Task<GetProductsByCategoryResponse> Handle(GetProductsByCategoryQuery query, CancellationToken cancellationToken)
     {
         var products = CatalogInitialData.Products
-            .Where(p => p.Category.Equals(category, StringComparison.OrdinalIgnoreCase))
+            .Where(p => p.Categories.Contains(query.Category, StringComparer.OrdinalIgnoreCase))
             .ToList();
 
-        return Task.FromResult(new GetProductsByCategoryResponse(products));
+        return new GetProductsByCategoryResponse(products);
     }
 }
+
+public record GetProductsByCategoryQuery(string Category) : IQuery<GetProductsByCategoryResponse>;
+
+public record GetProductsByCategoryResponse(IEnumerable<Product> Products);

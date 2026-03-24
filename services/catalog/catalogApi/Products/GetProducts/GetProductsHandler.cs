@@ -1,12 +1,18 @@
+using BuildingBlocks.CQRS;
 using catalogApi.Data;
+using catalogApi.Models;
 
 namespace catalogApi.Products.GetProducts;
 
-public class GetProductsHandler
+public class GetProductsHandler : IQueryHandler<GetProductsQuery, GetProductsResponse>
 {
-    public Task<GetProductsResponse> Handle()
+    public async Task<GetProductsResponse> Handle(GetProductsQuery query, CancellationToken cancellationToken)
     {
         var products = CatalogInitialData.Products;
-        return Task.FromResult(new GetProductsResponse(products));
+        return new GetProductsResponse(products);
     }
 }
+
+public record GetProductsQuery() : IQuery<GetProductsResponse>;
+
+public record GetProductsResponse(IEnumerable<Product> Products);

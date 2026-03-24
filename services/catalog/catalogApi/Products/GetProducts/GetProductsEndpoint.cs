@@ -1,8 +1,4 @@
-using catalogApi.Models;
-
 namespace catalogApi.Products.GetProducts;
-
-public record GetProductsResponse(IEnumerable<Product> Products);
 
 public static class GetProductsEndpoint
 {
@@ -11,7 +7,8 @@ public static class GetProductsEndpoint
         app.MapGet("/products", async () =>
         {
             var handler = new GetProductsHandler();
-            var response = await handler.Handle();
+            var query = new GetProductsQuery();
+            var response = await handler.Handle(query, CancellationToken.None);
             return Results.Ok(response);
         })
         .WithName("GetProducts")
