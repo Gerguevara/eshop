@@ -5,6 +5,7 @@ using catalogApi.Products.GetProducts;
 using catalogApi.Products.GetProductsByCategory;
 using catalogApi.Products.UpdateProduct;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container
@@ -26,6 +27,13 @@ builder.Services.AddMediatR(config =>
 {
     config.RegisterServicesFromAssembly(typeof(Program).Assembly);
 });
+
+// Register Marten document store
+builder.Services.AddMarten(options =>
+{
+    options.Connection(builder.Configuration.GetConnectionString("MartenConnection") ?? throw new InvalidOperationException("MartenConnection configuration not found"));
+}).UseLightweightSessions();
+
 
 var app = builder.Build();
 

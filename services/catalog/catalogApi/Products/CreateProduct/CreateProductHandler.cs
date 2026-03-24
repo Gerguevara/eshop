@@ -1,18 +1,17 @@
 using BuildingBlocks.CQRS;
-using catalogApi.Data;
 using catalogApi.Models;
+using Marten;
 
 
 namespace catalogApi.Products.CreateProduct;
 
-public class CreateProductHandler : ICommandHandler<CreateProductCommand, CreateProductResponse>
+public class CreateProductHandler(IDocumentSession session) : ICommandHandler<CreateProductCommand, CreateProductResponse>
 {
 
     public async Task<CreateProductResponse> Handle(CreateProductCommand command, CancellationToken cancellationToken)
     {
         var product = new Product
         {
-            Id = Guid.NewGuid(),
             Name = command.Name,
             Categories = command.Categories,
             Description = command.Description,
@@ -20,7 +19,9 @@ public class CreateProductHandler : ICommandHandler<CreateProductCommand, Create
             Price = command.Price
         };
 
-        CatalogInitialData.Products.Add(product);
+        // Store the product in the database
+        session.Store(product);
+        await session.SaveChangesAsync(cancellationToken);
 
         return new CreateProductResponse(product.Id);
     }
