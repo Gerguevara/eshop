@@ -1,14 +1,15 @@
 using BuildingBlocks.CQRS;
-using catalogApi.Data;
 using catalogApi.Exceptions;
+using catalogApi.Models;
+using Marten;
 
 namespace catalogApi.Products.UpdateProduct;
 
-public class UpdateProductHandler : ICommandHandler<UpdateProductCommand, UpdateProductResponse>
+public class UpdateProductHandler(IDocumentSession session) : ICommandHandler<UpdateProductCommand, UpdateProductResponse>
 {
     public async Task<UpdateProductResponse> Handle(UpdateProductCommand command, CancellationToken cancellationToken)
     {
-        var product = CatalogInitialData.Products.FirstOrDefault(p => p.Id == command.Id);
+        var product = await session.LoadAsync<Product>(command.Id, cancellationToken);
         
         if (product is null)
         {
@@ -20,6 +21,9 @@ public class UpdateProductHandler : ICommandHandler<UpdateProductCommand, Update
         product.Description = command.Description;
         product.ImageFile = command.ImageFile;
         product.Price = command.Price;
+
+        session.Update(product);
+        await session.SaveChangesAsync(cancellationToken);
 
         return new UpdateProductResponse(true);
     }

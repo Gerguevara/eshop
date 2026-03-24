@@ -1,15 +1,15 @@
 using BuildingBlocks.CQRS;
-using catalogApi.Data;
 using catalogApi.Exceptions;
 using catalogApi.Models;
 
+
 namespace catalogApi.Products.GetProductById;
 
-public class GetProductByIdHandler : IQueryHandler<GetProductByIdQuery, GetProductByIdResponse>
+public class GetProductByIdHandler(IDocumentSession session) : IQueryHandler<GetProductByIdQuery, GetProductByIdResponse>
 {
     public async Task<GetProductByIdResponse> Handle(GetProductByIdQuery query, CancellationToken cancellationToken)
     {
-        var product = CatalogInitialData.Products.FirstOrDefault(p => p.Id == query.Id);
+        var product = await session.LoadAsync<Product>(query.Id, cancellationToken);
         
         if (product is null)
         {

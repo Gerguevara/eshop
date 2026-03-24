@@ -1,21 +1,23 @@
 using BuildingBlocks.CQRS;
-using catalogApi.Data;
 using catalogApi.Exceptions;
+using catalogApi.Models;
+
 
 namespace catalogApi.Products.DeleteProduct;
 
-public class DeleteProductHandler : ICommandHandler<DeleteProductCommand, DeleteProductResponse>
+public class DeleteProductHandler(IDocumentSession session) : ICommandHandler<DeleteProductCommand, DeleteProductResponse>
 {
     public async Task<DeleteProductResponse> Handle(DeleteProductCommand command, CancellationToken cancellationToken)
     {
-        var product = CatalogInitialData.Products.FirstOrDefault(p => p.Id == command.Id);
+        var product = await session.LoadAsync<Product>(command.Id, cancellationToken);
         
         if (product is null)
         {
             throw new ProductNotFoundException(command.Id);
         }
 
-        CatalogInitialData.Products.Remove(product);
+        session.Delete(product);
+        await session.SaveChangesAsync(cancellationToken);
 
         return new DeleteProductResponse(true);
     }
